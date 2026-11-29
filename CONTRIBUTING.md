@@ -132,9 +132,13 @@ cd frontend
 
 bun install               # or: npm install
 bun run lint               # ESLint
+bun run test:sse           # SSE client regression tests; no backend or credentials required
 npx tsc --noEmit           # TypeScript type-check
 bun run build              # Production build
 ```
+
+The SSE suite uses Bun's built-in test runner (verified with Bun 1.4.5).
+Authentication, fetch, and timers are mocked; no backend or credentials are needed.
 
 ---
 

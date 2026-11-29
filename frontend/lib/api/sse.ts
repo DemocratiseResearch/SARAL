@@ -39,7 +39,7 @@ export function createSSEConnection(
     let attempt = 0;
     const maxAttempts = retryOn404 + 1;
 
-    while (!closed && attempt < maxAttempts) {
+    while (!closed) {
       if (attempt > 0) {
         const delay = retryOn404DelayMs * Math.pow(2, attempt - 1);
         await new Promise((r) => setTimeout(r, delay));
@@ -61,6 +61,7 @@ export function createSSEConnection(
           headers,
           signal: currentController.signal,
         });
+        if (closed) return;
 
         if (!res.ok || !res.body) {
           if (res.status === 404 && retryOn404 > 0 && attempt < maxAttempts - 1) {
@@ -72,21 +73,22 @@ export function createSSEConnection(
         }
 
         // Reset 404 retry counter once we connect successfully.
-        attempt = maxAttempts;
+        attempt = 0;
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
 
-        while (true) {
+        while (!closed) {
           const { done, value } = await reader.read();
-          if (done) break;
+          if (done || closed) break;
 
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split("\n");
           buffer = lines.pop() ?? "";
 
           for (const line of lines) {
+            if (closed) break;
             if (trackLastEventId && line.startsWith("id: ")) {
               lastEventId = line.slice(4).trim();
             } else if (line.startsWith("data: ")) {
@@ -109,7 +111,7 @@ export function createSSEConnection(
       }
 
       // Stream ended naturally — reconnect after a brief delay if not closed.
-      if (!closed && attempt >= maxAttempts) {
+      if (!closed) {
         await new Promise((r) => setTimeout(r, 1000));
       }
     }
