@@ -87,7 +87,7 @@ func RunPodcast(ctx context.Context, gc gemini.Provider, deps Deps,
 
 	go func() {
 		log.Printf("[podcast][%s] calling Gemini for dialogue", runID)
-		prompt := podcastPrompt(title, authors, extracted.Text, tone, deps.Prompts)
+		prompt := podcastPrompt(title, authors, extracted.Text, language, tone, deps.Prompts)
 		raw, err := gemini.Generate(ctx, gc, gemini.ModelFlash, prompt)
 		if err != nil {
 			dialogueCh <- dialogueResult{err: err}
@@ -347,7 +347,7 @@ func podcastSpeakerForIndex(idx int) string {
 
 // ── Prompt builder ────────────────────────────────────────────────────────────
 
-func podcastPrompt(title, authors, paperText, tone string, prompts config.PromptConfig) string {
+func podcastPrompt(title, authors, paperText, language, tone string, prompts config.PromptConfig) string {
 	sys := prompts.Podcast.System
 	if toneHint, ok := prompts.ToneHints[gemini.ResolveTone(tone)]; ok && toneHint.Podcast != "" {
 		sys = sys + "\n\nTONE OVERRIDE: " + toneHint.Podcast
@@ -371,6 +371,8 @@ func podcastPrompt(title, authors, paperText, tone string, prompts config.Prompt
 REQUIRED JSON SCHEMA (follow exactly):
 %s
 
+OUTPUT LANGUAGE: Generate all dialogue spoken by both hosts in the language represented by locale code "%s". Do not default to English unless the selected locale is English.
+
 CRITICAL INSTRUCTIONS:
 - %s
 
@@ -384,7 +386,7 @@ FINAL CHECK: Every turn in your JSON MUST have:
 2. A "text" field with actual dialogue (minimum 5 words) — NEVER an empty string
 
 Return ONLY valid JSON. No markdown fences. No code blocks. No explanation. Just the raw JSON object.`,
-		sys, string(schemaBytes), instructions, header, paperText)
+		sys, string(schemaBytes), language, instructions, header, paperText)
 }
 
 // ── Shared helpers ────────────────────────────────────────────────────────────

@@ -79,7 +79,7 @@ func RunReel(ctx context.Context, gc gemini.Provider, deps Deps,
 
 	go func() {
 		log.Printf("[reel][%s] calling Gemini for reel dialogue", runID)
-		prompt := reelPrompt(title, authors, extracted.Text, tone, deps.Prompts)
+		prompt := reelPrompt(title, authors, extracted.Text, language, tone, deps.Prompts)
 		raw, err := gemini.Generate(ctx, gc, gemini.ModelFlash, prompt)
 		if err != nil {
 			dialogueCh <- dialogueResult{err: err}
@@ -312,7 +312,7 @@ func analyzeReelTurns(turns []ReelTurn) ReelAnalysis {
 
 // ── Prompt builder ────────────────────────────────────────────────────────────
 
-func reelPrompt(title, authors, paperText, tone string, prompts config.PromptConfig) string {
+func reelPrompt(title, authors, paperText, language, tone string, prompts config.PromptConfig) string {
 	sys := prompts.Reel.System
 	if toneHint, ok := prompts.ToneHints[gemini.ResolveTone(tone)]; ok && toneHint.Podcast != "" {
 		sys = sys + "\n\nTONE OVERRIDE: " + toneHint.Podcast
@@ -345,6 +345,8 @@ REQUIRED JSON SCHEMA (follow exactly):
 CRITICAL INSTRUCTIONS:
 - %s
 
+OUTPUT LANGUAGE: Generate all spoken dialogue in the language represented by locale code "%s". Do not default to English unless the selected locale is English.
+
 %s
 
 Paper text to convert into reel dialogue:
@@ -355,5 +357,5 @@ FINAL CHECK: Every turn in your JSON MUST have:
 2. A "text" field with 15-25 words of natural spoken dialogue — NEVER empty
 
 Return ONLY valid JSON. No markdown fences. No code blocks. No explanation. Just the raw JSON object.`,
-		sys, string(schemaBytes), instructions, header, excerpt)
+		sys, string(schemaBytes), instructions, language, header, excerpt)
 }
