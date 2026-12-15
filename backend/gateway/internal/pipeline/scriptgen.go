@@ -25,23 +25,38 @@ import (
 
 // languageNames maps human-readable display names (case-insensitive) to BCP-47 codes.
 var languageNames = map[string]string{
-	"english":   "en-IN",
-	"hindi":     "hi-IN",
-	"bengali":   "bn-IN",
-	"tamil":     "ta-IN",
-	"telugu":    "te-IN",
-	"kannada":   "kn-IN",
-	"malayalam": "ml-IN",
-	"marathi":   "mr-IN",
-	"gujarati":  "gu-IN",
-	"punjabi":   "pa-IN",
-	"panjabi":   "pa-IN",
-	"odia":      "od-IN",
+	"english":               "en-IN",
+	"hindi":                 "hi-IN",
+	"bengali":               "bn-IN",
+	"tamil":                 "ta-IN",
+	"telugu":                "te-IN",
+	"kannada":               "kn-IN",
+	"malayalam":             "ml-IN",
+	"marathi":               "mr-IN",
+	"gujarati":              "gu-IN",
+	"punjabi":               "pa-IN",
+	"panjabi":               "pa-IN",
+	"odia":                  "od-IN",
+	"portuguese (brazil)":   "pt-BR",
+	"portuguese (portugal)": "pt-PT",
+	"german":                "de-DE",
+	"deutsch":               "de-DE",
+	"french":                "fr-FR",
+	"français":              "fr-FR",
+	"spanish":               "es-ES",
+	"español":               "es-ES",
+	"italian":               "it-IT",
+	"italiano":              "it-IT",
+	"russian":               "ru-RU",
+	"русский":               "ru-RU",
+	"arabic":                "ar",
+	"العربية":               "ar",
 }
 
 // normalizeLanguage converts a display name ("Hindi") or BCP-47 code ("hi-IN") to
 // a canonical BCP-47 code
 func normalizeLanguage(s string) string {
+	s = strings.TrimSpace(s)
 	if s == "" {
 		return s
 	}
@@ -50,7 +65,6 @@ func normalizeLanguage(s string) string {
 	}
 	return s // already a BCP-47 code or unknown — pass through
 }
-
 
 func mergeStoredScriptJSONByRun(ctx context.Context, pool *pgxpool.Pool, runID uuid.UUID, patch map[string]interface{}) {
 	if len(patch) == 0 {
@@ -166,7 +180,6 @@ func ContinueAfterScriptHandler(pool *pgxpool.Pool, rdb *goredis.Client, sseMgr 
 			req.PPTTemplate = DefaultPPTTemplate
 		}
 
-
 		patch := map[string]interface{}{}
 		if req.VoiceGender != "" || req.Language != "" || req.SlideLanguage != "" {
 			if existingPath, pErr := db.GetStepOutput(ctx, pool, runID, "script_gen"); pErr == nil {
@@ -272,7 +285,6 @@ func ContinueAfterScriptHandler(pool *pgxpool.Pool, rdb *goredis.Client, sseMgr 
 	}
 }
 
-
 func ImageAssignHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		runID, err := uuid.Parse(c.Param("run_id"))
@@ -362,11 +374,10 @@ func ImageAssignHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	}
 }
 
-
 type generateVideoReq struct {
 	AudienceLevel string `json:"audience_level"`
 	Tone          string `json:"tone"`
-	ForceNew bool `json:"force_new"`
+	ForceNew      bool   `json:"force_new"`
 }
 
 func resolveAudience(s string) string {

@@ -21,6 +21,12 @@ export const REEL_LANGUAGES: ReelLanguage[] = [
   { code: "od-IN", displayName: "Odia" },
   { code: "pt-BR", displayName: "Portuguese (Brazil)" },
   { code: "pt-PT", displayName: "Portuguese (Portugal)" },
+  { code: "de-DE", displayName: "German" },
+  { code: "fr-FR", displayName: "French" },
+  { code: "es-ES", displayName: "Spanish" },
+  { code: "it-IT", displayName: "Italian" },
+  { code: "ru-RU", displayName: "Russian" },
+  { code: "ar", displayName: "Arabic" },
 ];
 
 export const DEFAULT_REEL_LANGUAGE = "en-IN";

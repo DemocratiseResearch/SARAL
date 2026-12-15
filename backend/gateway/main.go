@@ -117,18 +117,24 @@ func main() {
 				{"name": "Urdu", "code": "ur-IN", "translation": "sarvam-translate-v1", "tts": "bhashini"},
 				{"name": "Portuguese (Brazil)", "code": "pt-BR", "translation": "gemini", "tts": "gemini-tts"},
 				{"name": "Portuguese (Portugal)", "code": "pt-PT", "translation": "gemini", "tts": "gemini-tts"},
+				{"name": "German", "code": "de-DE", "translation": "gemini", "tts": "gemini-tts"},
+				{"name": "French", "code": "fr-FR", "translation": "gemini", "tts": "gemini-tts"},
+				{"name": "Spanish", "code": "es-ES", "translation": "gemini", "tts": "gemini-tts"},
+				{"name": "Italian", "code": "it-IT", "translation": "gemini", "tts": "gemini-tts"},
+				{"name": "Russian", "code": "ru-RU", "translation": "gemini", "tts": "gemini-tts"},
+				{"name": "Arabic", "code": "ar", "translation": "gemini", "tts": "gemini-tts"},
 			},
 			"default": "English",
 			"note":    "Pass the 'name' value (e.g. 'Hindi') as the 'language' field in PUT /script or POST /script/confirm. Case-insensitive. BCP-47 codes (e.g. 'hi-IN', 'pt-BR') are also accepted for backward compatibility.",
 		})
 	})
-	r.POST("/auth/login", auth.LoginHandler(pool))              // verify Firebase token (OAuth providers) + return user info
+	r.POST("/auth/login", auth.LoginHandler(pool)) // verify Firebase token (OAuth providers) + return user info
 	r.POST("/auth/logout", auth.LogoutHandler())
-	r.POST("/auth/email/signup", auth.EmailSignUpHandler(pool))          // email/password sign-up (with account-linking dedup)
-	r.POST("/auth/email/signin", auth.EmailSignInHandler(pool))          // email/password sign-in → returns same shape as /auth/login
-	r.POST("/auth/email/forgot-password", auth.EmailForgotPasswordHandler())    // triggers Firebase password-reset email
-	r.POST("/auth/email/reset-password", auth.EmailResetPasswordHandler())      // confirms reset using oobCode from the link
-	r.POST("/auth/oauth/google", auth.GoogleOAuthHandler(pool))                 // Chrome extension: Google access token → Firebase ID token
+	r.POST("/auth/email/signup", auth.EmailSignUpHandler(pool))              // email/password sign-up (with account-linking dedup)
+	r.POST("/auth/email/signin", auth.EmailSignInHandler(pool))              // email/password sign-in → returns same shape as /auth/login
+	r.POST("/auth/email/forgot-password", auth.EmailForgotPasswordHandler()) // triggers Firebase password-reset email
+	r.POST("/auth/email/reset-password", auth.EmailResetPasswordHandler())   // confirms reset using oobCode from the link
+	r.POST("/auth/oauth/google", auth.GoogleOAuthHandler(pool))              // Chrome extension: Google access token → Firebase ID token
 
 	// Webhook receiver — called by Python workers on private VPC network
 	// No auth middleware here: these are internal service-to-service calls
