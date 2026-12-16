@@ -14,8 +14,8 @@ import (
 
 const (
 	defaultBaseURL          = "https://generativelanguage.googleapis.com/v1beta"
-	defaultTranslationModel = "gemini-2.5-flash"
-	defaultTTSModel         = "gemini-2.5-flash-preview-tts"
+	defaultTranslationModel = "gemini-3.5-flash-lite"
+	defaultTTSModel         = "gemini-3.8-flash-tts"
 	pcmSampleRate           = 24000
 	pcmChannels             = 1
 	pcmBitsPerSample        = 16
@@ -26,6 +26,7 @@ type Client struct {
 	BaseURL          string
 	TranslationModel string
 	TTSModel         string
+	HTTPClient       *http.Client
 }
 
 func (c *Client) Translate(text, targetLang string) (string, error) {
@@ -71,16 +72,16 @@ func (c *Client) Synthesize(text, targetLang, speaker string) ([]byte, error) {
 		model = defaultTTSModel
 	}
 	voiceName := voiceForSpeaker(speaker)
-	targetName := languageName(targetLang)
-	prompt := fmt.Sprintf("Say clearly in %s:\n%s", targetName, text)
+	prompt := text
 
 	req := generateContentRequest{
 		Contents: []content{{Parts: []part{{Text: prompt}}}},
 		GenerationConfig: &generationConfig{
 			ResponseModalities: []string{"AUDIO"},
 			SpeechConfig: &speechConfig{
+				LanguageCode: geminiLanguageCode(targetLang),
 				VoiceConfig: &voiceConfig{
-					PrebuiltVoiceConfig: &prebuiltVoiceConfig{VoiceName: voiceName},
+					PrebuiltVoiceConfig: &prebuiltVoiceConfig{Voice: voiceName},
 				},
 			},
 		},
@@ -120,7 +121,11 @@ func (c *Client) doGenerate(model string, req generateContentRequest, out *gener
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("x-goog-api-key", c.APIKey)
 
-	resp, err := http.DefaultClient.Do(httpReq)
+	httpClient := c.HTTPClient
+	if httpClient == nil {
+		httpClient = http.DefaultClient
+	}
+	resp, err := httpClient.Do(httpReq)
 	if err != nil {
 		return fmt.Errorf("gemini HTTP: %w", err)
 	}
@@ -147,7 +152,8 @@ type generationConfig struct {
 }
 
 type speechConfig struct {
-	VoiceConfig *voiceConfig `json:"voiceConfig,omitempty"`
+	LanguageCode string       `json:"languageCode,omitempty"`
+	VoiceConfig  *voiceConfig `json:"voiceConfig,omitempty"`
 }
 
 type voiceConfig struct {
@@ -155,7 +161,7 @@ type voiceConfig struct {
 }
 
 type prebuiltVoiceConfig struct {
-	VoiceName string `json:"voiceName"`
+	Voice string `json:"voice"`
 }
 
 type content struct {
@@ -208,9 +214,28 @@ func languageName(lang string) string {
 		return "European Portuguese"
 	case "pt":
 		return "Portuguese"
+	case "de-DE":
+		return "German"
+	case "fr-FR":
+		return "French"
+	case "es-ES":
+		return "Spanish"
+	case "it-IT":
+		return "Italian"
+	case "ru-RU":
+		return "Russian"
+	case "ar":
+		return "Arabic"
 	default:
 		return lang
 	}
+}
+
+func geminiLanguageCode(lang string) string {
+	if lang == "ar" {
+		return "ar-XA"
+	}
+	return lang
 }
 
 func voiceForSpeaker(speaker string) string {

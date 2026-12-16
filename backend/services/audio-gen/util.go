@@ -88,6 +88,9 @@ func normalizeLang(value string) string {
 		return "en-IN"
 	}
 	v := strings.TrimSpace(value)
+	if strings.EqualFold(v, "ar") {
+		return "ar"
+	}
 	if strings.Contains(v, "-") && len(v) >= 4 {
 		parts := strings.SplitN(v, "-", 2)
 		return strings.ToLower(parts[0]) + "-" + strings.ToUpper(parts[1])
@@ -122,6 +125,18 @@ func normalizeLang(value string) string {
 		"portuguese brazil":     "pt-BR",
 		"portuguese (portugal)": "pt-PT",
 		"portuguese portugal":   "pt-PT",
+		"german":                "de-DE",
+		"deutsch":               "de-DE",
+		"french":                "fr-FR",
+		"français":              "fr-FR",
+		"spanish":               "es-ES",
+		"español":               "es-ES",
+		"italian":               "it-IT",
+		"italiano":              "it-IT",
+		"russian":               "ru-RU",
+		"русский":               "ru-RU",
+		"arabic":                "ar",
+		"العربية":               "ar",
 	}
 	if bcp, ok := displayToBCP47[strings.ToLower(v)]; ok {
 		return bcp
@@ -171,4 +186,3 @@ func truncate(s string, n int) string {
 	}
 	return string(r[:n]) + "..."
 }
-

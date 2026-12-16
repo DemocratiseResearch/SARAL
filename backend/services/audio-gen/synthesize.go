@@ -29,7 +29,7 @@ func translateText(text, lang string, useInternationalNumerals bool, client *sar
 	if lang == "en-IN" {
 		return text, nil
 	}
-	if isPortugueseLang(lang) {
+	if isGeminiLang(lang) {
 		geminiSem <- struct{}{}
 		defer func() { <-geminiSem }()
 		return geminiClient.Translate(text, lang)
@@ -59,7 +59,7 @@ var maleVoices = map[string]bool{"aditya": true, "shubh": true, "aayan": true}
 // Uses Sarvam bulbul:v3 for the 11 supported languages, Bhashini TTS for the
 // 8 extended languages (as-IN, brx-IN, doi-IN, mai-IN, mni-IN, sa-IN, sat-IN, ur-IN).
 func synthesizeTTS(text, lang, speaker string, client *sarvam.Client) ([]byte, error) {
-	if isPortugueseLang(lang) {
+	if isGeminiLang(lang) {
 		geminiSem <- struct{}{}
 		defer func() { <-geminiSem }()
 		return geminiClient.Synthesize(text, lang, speaker)
@@ -122,8 +122,10 @@ func synthesizeSlide(
 		// (Indic scripts expand), which could exceed the TTS char limit.
 		// Bhashini models crash above ~300 chars so use a tighter limit.
 		chunkLimit := maxChunkRune
-		if _, isSarvam := sarvam.SarvamLanguages[lang]; !isSarvam {
-			chunkLimit = bhashiniMaxChunkRune
+		if !isGeminiLang(lang) {
+			if _, isSarvam := sarvam.SarvamLanguages[lang]; !isSarvam {
+				chunkLimit = bhashiniMaxChunkRune
+			}
 		}
 		translatedChunks := splitText(translated, chunkLimit)
 		if len(translatedChunks) > 1 {
@@ -171,8 +173,15 @@ func containsDigits(s string) bool {
 	return false
 }
 
-func isPortugueseLang(lang string) bool {
-	return lang == "pt-BR" || lang == "pt-PT" || lang == "pt"
+func isGeminiLang(lang string) bool {
+	switch lang {
+	case "pt-BR", "pt-PT", "pt",
+		"de-DE", "fr-FR", "es-ES",
+		"it-IT", "ru-RU", "ar":
+		return true
+	default:
+		return false
+	}
 }
 
 func geminiMaxConcurrent() int {
