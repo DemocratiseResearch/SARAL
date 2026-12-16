@@ -14,7 +14,7 @@ import (
 
 const (
 	defaultBaseURL          = "https://generativelanguage.googleapis.com/v1beta"
-	defaultTranslationModel = "gemini-2.5-flash"
+	defaultTranslationModel = "gemini-3.5-flash-lite"
 	defaultTTSModel         = "gemini-3.8-flash-tts"
 	pcmSampleRate           = 24000
 	pcmChannels             = 1
